@@ -1,19 +1,15 @@
-BD POSTES TAZA — fichiers du projet
+BD Postes TAZA — fichiers du projet
 
-Contenu :
-- index.html : application complète
-- manifest.json : paramètres d’installation PWA
-- sw.js : cache hors ligne
+Contenu:
+- index.html : application et données initiales
+- manifest.json : installation comme application web
+- sw.js : cache hors ligne et mise à jour du cache (v3)
 - icon.svg : icône de l’application
 
-Publication sur GitHub Pages :
-1. Créez un dépôt GitHub.
-2. Téléversez TOUS les fichiers de ce dossier à la racine du dépôt (pas le dossier parent).
-3. Ouvrez Settings > Pages.
-4. Dans Build and deployment, choisissez Deploy from a branch, branche main, dossier /(root), puis Save.
-5. Attendez la publication et ouvrez l’adresse HTTPS donnée par GitHub Pages sur le téléphone.
-6. Dans Chrome Android, ouvrez le menu ⋮ puis choisissez Installer l’application si l’option apparaît.
+Mise à jour GitHub Pages:
+1. Décompressez l’archive.
+2. Envoyez les quatre fichiers à la racine du dépôt GitHub, en remplaçant les anciens.
+3. Attendez la fin du déploiement GitHub Pages.
+4. Sur le téléphone, fermez complètement l’application puis rouvrez-la. Si l’ancienne version persiste, ouvrez le site dans Chrome, actualisez-le, puis relancez l’application installée.
 
-Données et photos : les données sont enregistrées localement sur l’appareil. Utilisez « Exporter sauvegarde » pour créer une sauvegarde JSON. Cette sauvegarde comprend les données et les photos; sur un autre téléphone, ouvrez l’application puis utilisez « Importer sauvegarde ». Le CSV exporte les données tabulaires, pas les photos.
-
-Important : gardez une copie régulière des sauvegardes JSON. Les données locales ne se synchronisent pas automatiquement entre appareils.
+Les photos sont conservées localement dans le stockage du navigateur/appareil. Utilisez « Exporter sauvegarde » pour inclure les photos dans une sauvegarde JSON.
