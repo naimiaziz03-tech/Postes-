@@ -15,7 +15,7 @@ const original=[{"Poste":"TAZA II","Type équipement":"DISJONCTEUR","Date mise e
 const keys=['Poste','Type équipement','Date mise en service','Type','Fabricant','N° série / Repère','Travée','Tension isolement (kV)','Tension service (kV)','Courant nominal (A)','Pouvoir coupure (kA)','Type isolement'];
 const storageKey='bd-postes-taza-v1';
 
-const DATA_VERSION='xlsx-refresh-2026-12-05-preserve-photos-v8';
+const DATA_VERSION='xlsx-refresh-2026-12-05-preserve-photos-v9-auxs-normalized';
 const DATA_VERSION_KEY='bd-postes-taza-data-version';
 function makeRecordId(){return 'rec-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}
 function normKey(v){return String(v??'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
@@ -48,7 +48,8 @@ function loadRows(){
  }catch(e){return original.map(r=>({...r}))}
 }
 
-let rows=loadRows(), editIndex=null, photoRecordIndex=null; rows.forEach((r,i)=>{if(!r._id)r._id=makeRecordId()});
+let rows=loadRows(), editIndex=null, photoRecordIndex=null; rows.forEach((r,i)=>{if(!r._id)r._id=makeRecordId();if(typeof r['Type équipement']==='string')r['Type équipement']=r['Type équipement'].replace(/\s+/g,' ').trim();});
+try{localStorage.setItem(storageKey,JSON.stringify(rows));}catch(e){}
 function persist(){localStorage.setItem(storageKey,JSON.stringify(rows));toast('✓ Enregistré sur cet appareil')}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',1700)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
