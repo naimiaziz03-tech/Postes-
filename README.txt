@@ -1,21 +1,28 @@
-BD Postes TAZA — données basées sur « BD Postes TAZA V1.xlsx »
+BD POSTES TAZA — VERSION MISE À JOUR
 
-Contenu:
-- index.html : application et données Excel
-- manifest.json : paramètres d'installation
-- sw.js : cache PWA mis à jour
+Contenu :
+- index.html : application et données de la source Excel BD Postes TAZA V1.xlsx (290 lignes source)
+- manifest.json : installation PWA
+- sw.js : cache mis à jour pour forcer le chargement de cette version
 - icon.svg : icône
-- README.txt : instructions
+- README.txt : ce fichier
 
-Mise à jour GitHub Pages:
-1. Décompressez l'archive.
-2. Téléversez tous les fichiers à la racine du dépôt GitHub en remplaçant les anciens.
-3. Attendez la fin du déploiement.
-4. Fermez complètement l'application puis rouvrez-la. Si l'ancienne version reste affichée, ouvrez le site dans Chrome et actualisez la page.
+Modifications :
+- Actualisation des données Excel au prochain lancement après mise à jour.
+- Conservation des identifiants des équipements reconnus avec une correspondance fiable afin de garder leurs photos liées.
+- Les anciens enregistrements non appariés sont conservés pour éviter toute perte accidentelle.
+- Le champ « Type équipement » reste dans les données internes mais n'est plus affiché dans le formulaire.
+- Affichage des photos en plein écran avec balayage horizontal : droite vers gauche = photo suivante ; gauche vers droite = photo précédente.
+- Les photos restent stockées dans la base locale de l'application.
 
-Préservation des données et photos:
-- À la première ouverture de cette version, les données des équipements sont actualisées depuis le fichier Excel.
-- Les équipements sont rapprochés par numéro de série/repère, poste, type et travée.
-- L'identifiant interne des équipements correspondants est conservé; les photos stockées avec cet identifiant ne sont ni supprimées ni modifiées.
-- Les anciens enregistrements non rapprochés sont conservés et les nouveaux équipements sont ajoutés.
-- Pour transférer les photos sur un autre téléphone, utilisez «Exporter sauvegarde» puis «Importer sauvegarde».
+INSTALLATION / MISE À JOUR SUR GITHUB PAGES
+1. Décompressez le ZIP.
+2. Téléversez les 5 fichiers à la racine du dépôt qui publie l'application, en remplaçant les anciens fichiers.
+3. Attendez la publication GitHub Pages.
+4. Sur le téléphone, fermez complètement l'application puis rouvrez-la. Si l'ancienne version reste affichée, ouvrez le site dans le navigateur, actualisez-le, puis relancez l'application.
+
+IMPORTANT
+Ne supprimez pas les données du site ni le stockage de l'application sur le téléphone : les photos existantes sont enregistrées localement. La mise à jour conserve les IDs reconnus, mais les correspondances ambiguës ne sont pas utilisées pour rattacher les photos au mauvais équipement.
+
+
+Mise a jour des donnees: source Excel « BD Postes TAZA V1(1).xlsx » (actualisation du 05/12/2026). Les photos locales sont associees aux identifiants des equipements; ne pas effacer les donnees du site/appareil lors de la mise a jour.
