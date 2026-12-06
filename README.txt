@@ -26,3 +26,6 @@ Ne supprimez pas les données du site ni le stockage de l'application sur le té
 
 
 Mise a jour des donnees: source Excel « BD Postes TAZA V1(1).xlsx » (actualisation du 05/12/2026). Les photos locales sont associees aux identifiants des equipements; ne pas effacer les donnees du site/appareil lors de la mise a jour.
+
+
+Correctif sauvegarde : si la compression gzip échoue ou n’est pas prise en charge, l’application exporte automatiquement un fichier JSON classique incluant les données et les photos. Cache mis à jour.
