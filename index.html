@@ -15,17 +15,35 @@ const original=[{"Poste":"TAZA II","Type équipement":"DISJONCTEUR","Date mise e
 const keys=['Poste','Type équipement','Date mise en service','Type','Fabricant','N° série / Repère','Travée','Tension isolement (kV)','Tension service (kV)','Courant nominal (A)','Pouvoir coupure (kA)','Type isolement'];
 const storageKey='bd-postes-taza-v1';
 
-const DATA_VERSION='xlsx-source-BD-Postes-TAZA-V1-2026-12-05-v11-back-navigation';
+const DATA_VERSION='xlsx-source-BD-Postes-TAZA-V1-2026-12-06-v12-dedupe-auxs-bebron';
 const DATA_VERSION_KEY='bd-postes-taza-data-version';
 function makeRecordId(){return 'rec-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}
 function normKey(v){return String(v??'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
 function matchScore(a,b){
  const ap=normKey(a['Poste']),bp=normKey(b['Poste']),at=normKey(a['Type équipement']),bt=normKey(b['Type équipement']);
  const as=normKey(a['N° série / Repère']),bs=normKey(b['N° série / Repère']),atr=normKey(a['Travée']),btr=normKey(b['Travée']);
- const aty=normKey(a['Type']),bty=normKey(b['Type']),af=normKey(a['Fabricant']),bf=normKey(b['Fabricant']);
- if(as&&bs&&as===bs){if(ap===bp&&at===bt)return 120;if(at===bt)return 100;return 80}
+ const aty=normKey(a['Type']),bty=normKey(b['Type']);
+ const ad=normKey(a['Date mise en service']),bd=normKey(b['Date mise en service']);
+ if(as&&bs&&as===bs){if(ap===bp&&at===bt)return 160;if(at===bt)return 140;return 90}
+ if(ap===bp&&at===bt&&aty&&bty&&aty===bty&&(!ad||!bd||ad===bd))return 150;
  if(ap===bp&&at===bt&&atr&&btr&&atr===btr)return 95;
+ if(ap===bp&&at===bt&&aty&&bty&&aty===bty)return 130;
+ if(ap===bp&&at===bt)return 100;
+ if(at===bt)return 80;
  return 0;
+}
+function dedupeAuxBebron(list){
+ const seen=new Map(),out=[];
+ for(const r of list){
+  const cat=normKey(r['Type équipement']);
+  if(cat!=='transformateurs auxs'&&cat!=='transformateur de puissance bebron'){out.push(r);continue}
+  const designation=normKey(r['Type']);
+  const key=[normKey(r['Poste']),cat,designation || [normKey(r['Date mise en service']),normKey(r['N° série / Repère']),normKey(r['Travée'])].join('|')].join('|');
+  if(!key.replace(/\|/g,'').trim()){out.push(r);continue}
+  if(!seen.has(key)){seen.set(key,out.length);out.push(r)}
+  else {const ix=seen.get(key),old=out[ix];if(!old._id&&r._id)out[ix]=r;}
+ }
+ return out;
 }
 function loadRows(){
  try{
@@ -42,9 +60,10 @@ function loadRows(){
    return {...src,_id:makeRecordId()};
   });
   for(let i=0;i<saved.length;i++)if(!used.has(i))refreshed.push(saved[i]);
-  localStorage.setItem(storageKey,JSON.stringify(refreshed));
+  const cleaned=dedupeAuxBebron(refreshed);
+  localStorage.setItem(storageKey,JSON.stringify(cleaned));
   localStorage.setItem(DATA_VERSION_KEY,DATA_VERSION);
-  return refreshed;
+  return cleaned;
  }catch(e){return original.map(r=>({...r}))}
 }
 
