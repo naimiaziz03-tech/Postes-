@@ -93,9 +93,29 @@ function openForm(i=null){editIndex=i;let r=i===null?Object.fromEntries(keys.map
 function closeForm(){document.getElementById('modal').classList.remove('show')}
 function saveRecord(e){e.preventDefault();let obj={};new FormData(e.target).forEach((v,k)=>obj[k]=String(v).trim());if(editIndex===null){rows.unshift(obj)}else{obj._id=rows[editIndex]._id;rows[editIndex]=obj}persist();closeForm();render()}
 function removeRecord(i){if(confirm('Supprimer cet équipement ? Cette action sera sauvegardée.')){rows.splice(i,1);persist();render()}}
-async function exportJSON(){let backup;try{const photos=await allPhotoRecords();backup=JSON.stringify({app:'BD Postes TAZA',version:3,exportedAt:new Date().toISOString(),records:rows,photos});let compressedOK=false;if(typeof CompressionStream!=='undefined'){try{const stream=new Blob([backup],{type:'application/json'}).stream().pipeThrough(new CompressionStream('gzip'));const out=await new Response(stream).blob();if(out.size>0){download('BD_Postes_TAZA_sauvegarde.json.gz',out,'application/gzip');compressedOK=true;toast('✓ Sauvegarde compressée avec photos prête')}}catch(compressError){console.warn('Compression indisponible, export JSON classique utilisé.',compressError)}}if(!compressedOK){download('BD_Postes_TAZA_sauvegarde.json',backup,'application/json');toast('✓ Sauvegarde JSON créée (sans compression)')}document.getElementById('topMenu').classList.remove('open')}catch(e){console.error('Erreur export sauvegarde:',e);alert('Échec de la sauvegarde. Vérifiez que les photos sont accessibles et que le téléphone dispose d’assez d’espace libre. Détail : '+(e&&e.message?e.message:'erreur inconnue'))}}
+async function exportJSON(){try{
+  const photos=await allPhotoRecords();
+  // Build JSON as separate chunks to avoid the browser's maximum string length.
+  const parts=['{"app":"BD Postes TAZA","version":3,"exportedAt":"',new Date().toISOString(),'","records":',JSON.stringify(rows),',"photos": ['];
+  for(let i=0;i<photos.length;i++){
+    if(i) parts.push(',');
+    parts.push(JSON.stringify(photos[i]));
+  }
+  parts.push(']}');
+  const rawBlob=new Blob(parts,{type:'application/json;charset=utf-8'});
+  let compressedOK=false;
+  if(typeof CompressionStream!=='undefined'){
+    try{
+      const out=await new Response(rawBlob.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+      if(out.size>0){download('BD_Postes_TAZA_sauvegarde.json.gz',out,'application/gzip');compressedOK=true;toast('✓ Sauvegarde compressée avec photos prête')}
+    }catch(compressError){console.warn('Compression indisponible, export JSON classique utilisé.',compressError)}
+  }
+  if(!compressedOK){download('BD_Postes_TAZA_sauvegarde.json',rawBlob,'application/json');toast('✓ Sauvegarde JSON créée (sans compression)')}
+  document.getElementById('topMenu').classList.remove('open');
+}catch(e){console.error('Erreur export sauvegarde:',e);alert('Échec de la sauvegarde. Détail : '+(e&&e.message?e.message:'erreur inconnue'))}}
+
 function exportCSV(){let csv=[keys,...rows.map(r=>keys.map(k=>r[k]||''))].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');download('BD_Postes_TAZA.csv','\ufeff'+csv,'text/csv;charset=utf-8')}
-function download(name,data,type){const a=document.createElement('a'),u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 async function importJSON(e){let f=e.target.files[0];if(!f)return;try{let textData;if(f.name.toLowerCase().endsWith('.gz')||f.type==='application/gzip'){if(typeof DecompressionStream==='undefined')throw new Error('gzip non pris en charge par ce navigateur');let stream=f.stream().pipeThrough(new DecompressionStream('gzip'));textData=await new Response(stream).text()}else{textData=await f.text()}let x=JSON.parse(textData),arr=Array.isArray(x)?x:x.records;if(!Array.isArray(arr))throw new Error('invalid backup');if(confirm('Remplacer la base actuelle par '+arr.length+' enregistrements importés ? Les photos de la sauvegarde seront aussi restaurées.')){rows=arr.map((r,i)=>({...Object.fromEntries(keys.map(k=>[k,String(r[k]??'')])),_id:r._id||'rec-import-'+i+'-'+Math.random().toString(36).slice(2,9)}));persist();let db=await photoDB();await new Promise((resolve,reject)=>{let tx=db.transaction('photos','readwrite'),store=tx.objectStore('photos');store.clear();(x.photos||[]).forEach(ph=>store.put(ph));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});render();toast('Importation avec photos terminée')}document.getElementById('topMenu').classList.remove('open')}catch(err){alert(err.message==='gzip non pris en charge par ce navigateur'?'Ce navigateur ne sait pas ouvrir la sauvegarde compressée. Ouvrez-la dans Chrome récent.':'Fichier de sauvegarde invalide ou trop volumineux.')}finally{e.target.value=''}}
 render();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
